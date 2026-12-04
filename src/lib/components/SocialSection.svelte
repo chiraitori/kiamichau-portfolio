@@ -1,16 +1,7 @@
 <script lang="ts">
-	import { profileData } from '$lib/data';
-	import {
-		ShareNetwork,
-		ArrowUpRight,
-		ShieldWarning,
-		YoutubeLogo,
-		TiktokLogo,
-		FacebookLogo,
-		DiscordLogo,
-		XLogo,
-		EnvelopeSimple
-	} from 'phosphor-svelte';
+	import { profileModel } from '$lib/data';
+	import SocialIcon from '$lib/components/SocialIcon.svelte';
+	import { ShareNetwork, ArrowUpRight, ShieldWarning } from 'phosphor-svelte';
 </script>
 
 <section id="channels" class="space-y-4">
@@ -29,7 +20,7 @@
 	</div>
 
 	<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-		{#each profileData.socials as s (s.name)}
+		{#each profileModel.socials as s (s.name)}
 			{@const isMailto = s.url.startsWith('mailto:')}
 			<a
 				href={s.url}
@@ -41,19 +32,7 @@
 					<div
 						class="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-[var(--line)] bg-[var(--surface-hover)] transition-colors duration-200 group-hover:border-[var(--accent)] group-hover:bg-[var(--accent-soft)]"
 					>
-						{#if s.iconKey === 'youtube'}
-							<YoutubeLogo size={22} weight="bold" class="text-rose-500" />
-						{:else if s.iconKey === 'tiktok'}
-							<TiktokLogo size={22} weight="bold" class="text-[var(--ink)]" />
-						{:else if s.iconKey === 'facebook'}
-							<FacebookLogo size={22} weight="bold" class="text-blue-600" />
-						{:else if s.iconKey === 'discord'}
-							<DiscordLogo size={22} weight="bold" class="text-[#5865F2]" />
-						{:else if s.iconKey === 'x'}
-							<XLogo size={22} weight="bold" class="text-[var(--ink)]" />
-						{:else}
-							<EnvelopeSimple size={22} weight="bold" class="text-[var(--accent)]" />
-						{/if}
+						<SocialIcon iconKey={s.iconKey} size={22} />
 					</div>
 
 					<div class="space-y-1">
@@ -85,7 +64,6 @@
 		{/each}
 	</div>
 
-	<!-- Security Notice Directly Below Channels -->
 	<div
 		class="mt-2 flex items-start gap-3.5 rounded-2xl border border-[var(--line)] bg-[var(--accent-soft)] p-4 text-xs sm:p-5"
 	>
@@ -93,7 +71,7 @@
 		<div class="space-y-1">
 			<p class="font-bold tracking-wider text-[var(--accent)] uppercase">CẢNH BÁO BẢO MẬT</p>
 			<p class="leading-relaxed font-medium text-[var(--ink)]">
-				{profileData.warning}
+				{profileModel.warning}
 			</p>
 		</div>
 	</div>

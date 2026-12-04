@@ -1,7 +1,9 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { profileData } from '$lib/data';
+	import { profileModel } from '$lib/data';
+	import { season } from '$lib/services/container';
 	import type { CachedCreatorStats } from '$lib/server/stats';
+	import FestiveCard from '$lib/components/FestiveCard.svelte';
 	import {
 		Cake,
 		MapPin,
@@ -11,7 +13,10 @@
 		Check,
 		YoutubeLogo,
 		TiktokLogo,
-		ArrowUpRight
+		ArrowUpRight,
+		Snowflake,
+		Confetti,
+		Flower
 	} from 'phosphor-svelte';
 
 	let {
@@ -24,18 +29,13 @@
 		stats?: CachedCreatorStats;
 	} = $props();
 
-	const discordLink =
-		profileData.socials.find((s) => s.category === 'community')?.url || 'https://discord.com';
-	const youtubeLink =
-		profileData.socials.find((s) => s.iconKey === 'youtube')?.url ||
-		'https://www.youtube.com/@KiamiChau';
-	const tiktokLink =
-		profileData.socials.find((s) => s.iconKey === 'tiktok')?.url ||
-		'https://www.tiktok.com/@kiami.chau';
+	const discordLink = profileModel.getCommunityUrl();
+	const youtubeLink = profileModel.getSocialUrl('youtube', 'https://www.youtube.com/@KiamiChau');
+	const tiktokLink = profileModel.getSocialUrl('tiktok', 'https://www.tiktok.com/@kiami.chau');
 
 	let liveStats = $derived({
-		youtubeSubs: stats?.youtubeSubs || profileData.stats.youtubeSubs,
-		tiktokFollowers: stats?.tiktokFollowers || profileData.stats.tiktokFollowers
+		youtubeSubs: stats?.youtubeSubs || profileModel.defaultStats.youtubeSubs,
+		tiktokFollowers: stats?.tiktokFollowers || profileModel.defaultStats.tiktokFollowers
 	});
 
 	let clientOverride = $state<{ youtubeSubs?: string; tiktokFollowers?: string }>({});
@@ -46,7 +46,6 @@
 	);
 
 	onMount(async () => {
-		// Skip client waterfall fetch if SSR already provided fresh live stats
 		if (stats?.fresh) return;
 
 		try {
@@ -71,13 +70,17 @@
 	>
 		<!-- Avatar Frame -->
 		<div
-			class="group relative aspect-square w-full overflow-hidden rounded-2xl border-[1.5px] border-[var(--line)] bg-[var(--surface-hover)] shadow-inner"
+			class="group relative aspect-square w-full overflow-hidden rounded-2xl border-[1.5px] bg-[var(--surface-hover)] shadow-inner transition-colors {season.isTet
+				? 'border-[var(--festive-crimson)]/45 ring-1 ring-amber-400/25'
+				: season.isNewYear
+					? 'border-[var(--festive-gold)]/45 ring-1 ring-[var(--festive-gold)]/20'
+					: 'border-[var(--line)]'}"
 		>
 			<picture class="block h-full w-full">
-				<source srcset={profileData.avatarWebpUrl} type="image/webp" />
+				<source srcset={profileModel.avatarWebpUrl} type="image/webp" />
 				<img
-					src={profileData.avatarUrl}
-					alt="{profileData.name} ({profileData.realName})"
+					src={profileModel.avatarUrl}
+					alt={profileModel.fullDisplayName}
 					width="550"
 					height="550"
 					loading="eager"
@@ -86,11 +89,31 @@
 					class="h-full w-full object-cover object-top transition-transform duration-500 group-hover:-translate-y-1"
 				/>
 			</picture>
+
+			{#if season.activeSeason}
+				<div
+					class="pointer-events-none absolute top-2.5 right-2.5 inline-flex items-center gap-1 rounded-full border bg-[var(--surface)]/92 px-2.5 py-1 text-[10px] font-bold shadow-xs backdrop-blur-md {season.isTet
+						? 'border-[var(--festive-crimson)]/40 text-[var(--festive-crimson)]'
+						: 'border-[var(--festive-gold)]/35 text-[var(--festive-gold)]'}"
+				>
+					{#if season.isChristmas}
+						<Snowflake size={12} weight="bold" class="text-[var(--accent)]" />
+						<span>Mùa Giáng Sinh</span>
+					{:else if season.isNewYear}
+						<Confetti size={12} weight="fill" />
+						<span>Năm Mới {season.targetYear}</span>
+					{:else}
+						<Flower size={12} weight="fill" class="text-amber-500 dark:text-amber-300" />
+						<span>Tết {season.targetYear}</span>
+					{/if}
+				</div>
+			{/if}
+
 			<div
 				class="absolute right-2 bottom-2 left-2 rounded-xl border border-[var(--line)] bg-[var(--surface)]/90 p-2 text-center backdrop-blur-md"
 			>
-				<p class="text-xs font-bold text-[var(--ink)]">{profileData.name}</p>
-				<p class="font-mono text-[10px] text-[var(--accent)]">@{profileData.realName}</p>
+				<p class="text-xs font-bold text-[var(--ink)]">{profileModel.name}</p>
+				<p class="font-mono text-[10px] text-[var(--accent)]">@{profileModel.realName}</p>
 			</div>
 		</div>
 
@@ -101,21 +124,21 @@
 					<Cake size={14} weight="bold" class="text-[var(--accent)]" />
 					Năm sinh:
 				</span>
-				<strong class="text-[var(--ink)]">{profileData.birthYear}</strong>
+				<strong class="text-[var(--ink)]">{profileModel.birthYear}</strong>
 			</div>
 			<div class="flex items-center justify-between">
 				<span class="inline-flex items-center gap-1.5">
 					<MapPin size={14} weight="bold" class="text-[var(--accent)]" />
 					Nơi ở:
 				</span>
-				<strong class="text-[var(--ink)]">{profileData.location}</strong>
+				<strong class="text-[var(--ink)]">{profileModel.location}</strong>
 			</div>
 			<div class="flex items-center justify-between">
 				<span class="inline-flex items-center gap-1.5">
 					<Translate size={14} weight="bold" class="text-[var(--accent)]" />
 					Ngôn ngữ:
 				</span>
-				<strong class="text-[var(--ink)]">{profileData.languages.join(' & ')}</strong>
+				<strong class="text-[var(--ink)]">{profileModel.languagesDisplay}</strong>
 			</div>
 			<a
 				href={youtubeLink}
@@ -186,13 +209,17 @@
 		</div>
 	</div>
 
-	<!-- Warm Goodbye Card -->
-	<div
-		class="space-y-1 rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-5 text-center shadow-[2px_2px_0px_0px_rgba(var(--shadow-color),0.02)]"
-	>
-		<p class="font-handwritten pb-0.5 text-base leading-[1.25] text-[var(--accent)]">
-			"Thanks for stopping by. See you around the internet~"
-		</p>
-		<p class="text-[10px] text-[var(--ink-muted)]">© {new Date().getFullYear()} Kiami Châu</p>
-	</div>
+	<!-- Interactive Festive Card (Gift Box / New Year Card / Bao Lì Xì) or Standard Goodbye Card -->
+	{#if season.isActive}
+		<FestiveCard />
+	{:else}
+		<div
+			class="space-y-1.5 rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-5 text-center shadow-[2px_2px_0px_0px_rgba(var(--shadow-color),0.02)]"
+		>
+			<p lang="en" class="font-handwritten pb-0.5 text-base leading-[1.25] text-[var(--accent)]">
+				"Thanks for stopping by. See you around the internet~"
+			</p>
+			<p class="text-[10px] text-[var(--ink-muted)]">© {new Date().getFullYear()} Kiami Châu</p>
+		</div>
+	{/if}
 </aside>

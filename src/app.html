@@ -1,10 +1,36 @@
 <!doctype html>
-<html lang="vi">
+<html lang="vi" data-season="%kiami.season%">
 	<head>
 		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 		<meta name="color-scheme" content="light dark" />
 		<meta name="text-scale" content="scale" />
+		<script>
+			try {
+				const storedTheme = localStorage.getItem('theme');
+				const metaScheme = document.querySelector('meta[name="color-scheme"]');
+				if (storedTheme === 'dark' || storedTheme === 'light') {
+					if (metaScheme) metaScheme.content = storedTheme;
+					document.documentElement.classList.toggle('dark', storedTheme === 'dark');
+				} else {
+					if (metaScheme) metaScheme.content = 'light dark';
+					document.documentElement.classList.toggle(
+						'dark',
+						window.matchMedia('(prefers-color-scheme: dark)').matches
+					);
+				}
+
+				const querySeason = new URLSearchParams(window.location.search).get('season');
+				const paused = localStorage.getItem('kiami_season_paused');
+				if (
+					!querySeason &&
+					(paused === 'true' ||
+						(paused === null && window.matchMedia('(prefers-reduced-motion: reduce)').matches))
+				) {
+					document.documentElement.dataset.season = 'default';
+				}
+			} catch (e) {}
+		</script>
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 		<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
 		<link rel="icon" type="image/png" sizes="192x192" href="/android-chrome-192x192.png" />
@@ -16,19 +42,6 @@
 			href="https://fonts.googleapis.com/css2?family=Playpen+Sans:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
 			rel="stylesheet"
 		/>
-		<script>
-			try {
-				const theme = localStorage.getItem('theme');
-				if (
-					theme === 'dark' ||
-					(!theme && window.matchMedia('(prefers-color-scheme: dark)').matches)
-				) {
-					document.documentElement.classList.add('dark');
-				} else {
-					document.documentElement.classList.remove('dark');
-				}
-			} catch (e) {}
-		</script>
 		%sveltekit.head%
 	</head>
 	<body data-sveltekit-preload-data="hover">

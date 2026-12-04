@@ -2,6 +2,7 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
+	color-scheme: light dark;
 	--page: #faf6f3;
 	--surface: #fffcfa;
 	--surface-hover: #f5ecec;
@@ -14,9 +15,22 @@
 	--on-accent: #ffffff;
 	--shadow-color: 48, 43, 48;
 	--nav-bg: rgba(250, 246, 243, 0.92);
+	--festive-gold: #b5761c;
+	--festive-gold-soft: rgba(218, 156, 54, 0.16);
+	--festive-pine: #2e6e50;
+	--festive-crimson: #bf3648;
+	--festive-crimson-soft: rgba(191, 54, 72, 0.12);
+	--festive-frost: rgba(255, 255, 255, 0.78);
 	--font-handwritten: 'Playpen Sans', 'Comic Sans MS', cursive;
 	--font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
 	--bezier-one: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+
+	&:has(> head > meta[name='color-scheme'][content='dark']) {
+		color-scheme: dark;
+	}
+	&:has(> head > meta[name='color-scheme'][content='light']) {
+		color-scheme: light;
+	}
 }
 
 :root.dark,
@@ -33,6 +47,36 @@
 	--on-accent: #30212b;
 	--shadow-color: 0, 0, 0;
 	--nav-bg: rgba(27, 23, 28, 0.92);
+	--festive-gold: #f5c969;
+	--festive-gold-soft: rgba(245, 201, 105, 0.14);
+	--festive-pine: #76c49a;
+	--festive-crimson: #f27484;
+	--festive-crimson-soft: rgba(242, 116, 132, 0.14);
+	--festive-frost: rgba(255, 242, 249, 0.11);
+}
+
+/* Fallback dark tokens when OS prefers dark and JS hasn't overridden to light */
+@media (prefers-color-scheme: dark) {
+	:root:not(:has(> head > meta[name='color-scheme'][content='light'])) {
+		--page: #1b171c;
+		--surface: #262027;
+		--surface-hover: #302630;
+		--ink: #f0e5eb;
+		--ink-muted: #bdaab5;
+		--line: #443540;
+		--accent: #e5a4bd;
+		--accent-hover: #efbdd0;
+		--accent-soft: #3d2935;
+		--on-accent: #30212b;
+		--shadow-color: 0, 0, 0;
+		--nav-bg: rgba(27, 23, 28, 0.92);
+		--festive-gold: #f5c969;
+		--festive-gold-soft: rgba(245, 201, 105, 0.14);
+		--festive-pine: #76c49a;
+		--festive-crimson: #f27484;
+		--festive-crimson-soft: rgba(242, 116, 132, 0.14);
+		--festive-frost: rgba(255, 242, 249, 0.11);
+	}
 }
 
 html {
@@ -56,30 +100,364 @@ body {
 	min-height: 100dvh;
 }
 
+/* Seasonal Atmospheric Backgrounds (Restrained, Harmonious with Burgundy/Cream) */
+html[data-season='christmas'] body {
+	background-image:
+		radial-gradient(ellipse 80% 420px at 50% -60px, rgba(226, 172, 194, 0.22), transparent 72%),
+		radial-gradient(circle 420px at 88% 10%, rgba(232, 184, 109, 0.13), transparent 70%);
+	background-attachment: fixed;
+}
+
+html.dark[data-season='christmas'] body {
+	background-image:
+		radial-gradient(ellipse 85% 460px at 50% -60px, rgba(229, 164, 189, 0.11), transparent 72%),
+		radial-gradient(circle 460px at 86% 12%, rgba(240, 196, 114, 0.08), transparent 72%);
+}
+
+html[data-season='newyear'] body {
+	background-image:
+		radial-gradient(ellipse 85% 440px at 50% -60px, rgba(235, 188, 92, 0.2), transparent 72%),
+		radial-gradient(circle 420px at 14% 12%, rgba(214, 130, 164, 0.14), transparent 70%);
+	background-attachment: fixed;
+}
+
+html.dark[data-season='newyear'] body {
+	background-image:
+		radial-gradient(ellipse 85% 460px at 50% -60px, rgba(245, 201, 105, 0.11), transparent 72%),
+		radial-gradient(circle 440px at 14% 12%, rgba(229, 164, 189, 0.09), transparent 72%);
+}
+
+html[data-season='tet'] body {
+	background-image:
+		radial-gradient(ellipse 85% 440px at 50% -60px, rgba(248, 200, 62, 0.2), transparent 72%),
+		radial-gradient(circle 420px at 10% 14%, rgba(242, 138, 170, 0.16), transparent 72%),
+		radial-gradient(circle 440px at 88% 12%, rgba(204, 62, 74, 0.11), transparent 72%);
+	background-attachment: fixed;
+}
+
+html.dark[data-season='tet'] body {
+	background-image:
+		radial-gradient(ellipse 85% 460px at 50% -60px, rgba(252, 204, 58, 0.11), transparent 72%),
+		radial-gradient(circle 420px at 10% 14%, rgba(246, 148, 178, 0.1), transparent 72%),
+		radial-gradient(circle 440px at 86% 12%, rgba(238, 92, 98, 0.09), transparent 72%);
+}
+
 .font-handwritten {
 	font-family: var(--font-handwritten);
 }
 
-/* Chiraitori Card Hover Style (from chiraitori.dev) */
+/* Visually hidden utility (stays accessible to screen readers; reveals skip links on focus) */
+.visually-hidden:where(:not(:focus-within, :active)) {
+	position: absolute !important;
+	clip-path: inset(50%) !important;
+	overflow: hidden !important;
+	width: 1px !important;
+	height: 1px !important;
+	margin: -1px !important;
+	padding: 0 !important;
+	border: 0 !important;
+	white-space: nowrap !important;
+}
+
+/* Chiraitori Card Hover Style */
 .chiraitori-card {
 	border: 1px solid var(--line);
 	background-color: var(--surface);
 	transition:
-		transform 0.3s var(--bezier-one),
 		box-shadow 0.3s var(--bezier-one),
 		border-color 0.3s ease,
 		background-color 0.3s ease;
+
+	@media (prefers-reduced-motion: no-preference) {
+		transition:
+			transform 0.3s var(--bezier-one),
+			box-shadow 0.3s var(--bezier-one),
+			border-color 0.3s ease,
+			background-color 0.3s ease;
+	}
+}
+
+html[data-season='christmas'] .chiraitori-card,
+html[data-season='newyear'] .chiraitori-card,
+html[data-season='tet'] .chiraitori-card {
+	box-shadow: inset 0 1px 0 var(--festive-frost);
 }
 
 .chiraitori-card:hover {
-	transform: translateY(-2px);
 	box-shadow: 0 15px 25px -10px rgba(var(--shadow-color), 0.12);
 	border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
+
+	@media (prefers-reduced-motion: no-preference) {
+		transform: translateY(-2px);
+	}
+}
+
+html[data-season='christmas'] .chiraitori-card:hover,
+html[data-season='newyear'] .chiraitori-card:hover,
+html[data-season='tet'] .chiraitori-card:hover {
+	box-shadow:
+		inset 0 1px 0 var(--festive-frost),
+		0 15px 25px -10px rgba(var(--shadow-color), 0.12),
+		0 0 0 1px color-mix(in srgb, var(--festive-gold) 26%, transparent);
 }
 
 .dark .chiraitori-card:hover {
 	box-shadow: 0 15px 25px -10px rgba(var(--shadow-color), 0.45);
 	border-color: color-mix(in srgb, var(--accent) 65%, var(--line));
+}
+
+html.dark[data-season='christmas'] .chiraitori-card:hover,
+html.dark[data-season='newyear'] .chiraitori-card:hover,
+html.dark[data-season='tet'] .chiraitori-card:hover {
+	box-shadow:
+		inset 0 1px 0 var(--festive-frost),
+		0 15px 25px -10px rgba(var(--shadow-color), 0.45),
+		0 0 18px -6px rgba(245, 201, 105, 0.15);
+}
+
+/* Native <dialog> Scroll Containment & Top-Layer Animations (modern-web-guidance) */
+dialog:modal {
+	overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+	overflow: hidden;
+	overscroll-behavior: contain;
+}
+
+dialog.native-modal {
+	opacity: 0;
+	transition-property: opacity, transform, display, overlay;
+	transition-duration: 0.24s;
+	transition-timing-function: var(--bezier-one);
+	transition-behavior: allow-discrete;
+
+	@media (prefers-reduced-motion: no-preference) {
+		transform: translateY(18px) scale(0.97);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		transition-duration: 0.1s;
+	}
+}
+
+dialog.native-modal::backdrop {
+	background-color: rgb(0 0 0 / 0);
+	backdrop-filter: blur(0px);
+	transition-property: background-color, backdrop-filter, display, overlay;
+	transition-duration: 0.24s;
+	transition-timing-function: ease-out;
+	transition-behavior: allow-discrete;
+
+	@media (prefers-reduced-motion: reduce) {
+		transition-duration: 0.1s;
+	}
+}
+
+:is(dialog.native-modal[open]):where(:not([data-closing])) {
+	opacity: 1;
+
+	@starting-style {
+		opacity: 0;
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		transform: translateY(0) scale(1);
+
+		@starting-style {
+			transform: translateY(18px) scale(0.97);
+		}
+	}
+
+	&::backdrop {
+		background-color: rgb(0 0 0 / 0.72);
+		backdrop-filter: blur(8px);
+
+		@starting-style {
+			background-color: rgb(0 0 0 / 0);
+			backdrop-filter: blur(0px);
+		}
+	}
+}
+
+/* Native [popover] Viewport-Aware Season Picker (modern-web-guidance) */
+.season-popover {
+	opacity: 0;
+	transition-property: opacity, transform, display, overlay;
+	transition-duration: 0.18s;
+	transition-timing-function: ease-out;
+	transition-behavior: allow-discrete;
+
+	@media (prefers-reduced-motion: no-preference) {
+		transform: translateY(-6px) scale(0.98);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		transition-duration: 0.1s;
+	}
+}
+
+.season-popover:popover-open {
+	opacity: 1;
+
+	@starting-style {
+		opacity: 0;
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		transform: translateY(0) scale(1);
+
+		@starting-style {
+			transform: translateY(-6px) scale(0.98);
+		}
+	}
+}
+
+@supports (position-area: block-end) {
+	.season-popover {
+		inset: auto;
+		margin: 0;
+		margin-block-start: 0.5rem;
+		position-area: block-end span-inline-start;
+		position-try-fallbacks:
+			flip-block,
+			flip-inline,
+			flip-block flip-inline;
+	}
+}
+
+@supports not (position-area: block-end) {
+	.season-popover {
+		position: fixed;
+		inset: 4.5rem 1rem auto auto;
+		margin: 0;
+	}
+}
+
+/* Festive Micro-Animations (Opt-in via prefers-reduced-motion: no-preference) */
+@keyframes fairy-breathe {
+	0%,
+	100% {
+		opacity: 0.74;
+	}
+	50% {
+		opacity: 1;
+	}
+}
+
+@keyframes ornament-swing {
+	0% {
+		transform: rotate(0deg);
+	}
+	25% {
+		transform: rotate(14deg);
+	}
+	55% {
+		transform: rotate(-10deg);
+	}
+	80% {
+		transform: rotate(5deg);
+	}
+	100% {
+		transform: rotate(0deg);
+	}
+}
+
+@keyframes gift-pop {
+	0% {
+		transform: scale(1) rotate(0deg);
+	}
+	30% {
+		transform: scale(1.1) rotate(-6deg);
+	}
+	60% {
+		transform: scale(1.06) rotate(5deg);
+	}
+	100% {
+		transform: scale(1) rotate(0deg);
+	}
+}
+
+@keyframes branch-sway {
+	0%,
+	100% {
+		transform: rotate(0deg);
+	}
+	50% {
+		transform: rotate(1.8deg);
+	}
+}
+
+@keyframes branch-sway-left {
+	0%,
+	100% {
+		transform: rotate(0deg);
+	}
+	50% {
+		transform: rotate(-1.6deg);
+	}
+}
+
+@keyframes tree-rustle {
+	0% {
+		transform: rotate(0deg) scale(1);
+	}
+	25% {
+		transform: rotate(2.6deg) scale(1.03);
+	}
+	55% {
+		transform: rotate(-2.2deg) scale(1.02);
+	}
+	80% {
+		transform: rotate(1.1deg) scale(1.01);
+	}
+	100% {
+		transform: rotate(0deg) scale(1);
+	}
+}
+
+.animate-fairy-breathe {
+	@media (prefers-reduced-motion: no-preference) {
+		animation: fairy-breathe var(--bulb-duration, 3.2s) ease-in-out var(--bulb-delay, 0s) infinite;
+	}
+}
+
+.animate-ornament-swing {
+	transform-origin: top center;
+
+	@media (prefers-reduced-motion: no-preference) {
+		animation: ornament-swing 0.75s var(--bezier-one);
+	}
+}
+
+.animate-gift-pop {
+	@media (prefers-reduced-motion: no-preference) {
+		animation: gift-pop 0.45s var(--bezier-one);
+	}
+}
+
+.animate-branch-sway {
+	transform-origin: top right;
+
+	@media (prefers-reduced-motion: no-preference) {
+		animation: branch-sway 6.8s ease-in-out infinite;
+	}
+}
+
+.animate-branch-sway-left {
+	transform-origin: top left;
+
+	@media (prefers-reduced-motion: no-preference) {
+		animation: branch-sway-left 7.4s ease-in-out infinite;
+	}
+}
+
+.animate-tree-rustle {
+	transform-origin: bottom center;
+
+	@media (prefers-reduced-motion: no-preference) {
+		animation: tree-rustle 0.7s var(--bezier-one);
+	}
 }
 
 /* Accessibility Focus Rings */
@@ -122,16 +500,4 @@ body {
 .no-scrollbar {
 	-ms-overflow-style: none;
 	scrollbar-width: none;
-}
-
-/* Respect Reduced Motion Preferences */
-@media (prefers-reduced-motion: reduce) {
-	*,
-	*::before,
-	*::after {
-		animation-duration: 0.01ms !important;
-		animation-iteration-count: 1 !important;
-		transition-duration: 0.01ms !important;
-		scroll-behavior: auto !important;
-	}
 }

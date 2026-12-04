@@ -11,93 +11,17 @@
 		Coffee,
 		ArrowsClockwise
 	} from 'phosphor-svelte';
-	import { profileData } from '$lib/data';
+	import { profileModel } from '$lib/data';
+	import { createErrorMemeRotator } from '$lib/services/container';
 
-	interface ErrorMeme {
-		id: string;
-		gif: string;
-		webp: string | null;
-		alt: string;
-		badge: string;
-		heading: string;
-		desc: string;
-	}
-
-	const MEMES: ErrorMeme[] = [
-		{
-			id: 'haachama-bruh',
-			gif: '/error/haachama-bruh.gif',
-			webp: '/error/haachama-bruh.webp',
-			alt: 'Haachama bruh confused',
-			badge: 'HAACHAMA CHAMA~',
-			heading: 'Bạn dạng lạc lúi? :)))',
-			desc: 'HAACHAMA CHAMA~ Có vẻ bạn đã đi lạc vào một chiều không gian không tồn tại rồi! Đừng hoảng sợ, để Kiami Châu dẫn đường về nhà nghen ~'
-		},
-		{
-			id: 'haachama-nonono',
-			gif: '/error/haachama-nonono.gif',
-			webp: '/error/haachama-nonono.webp',
-			alt: 'Haachama panic nonono',
-			badge: 'HAACHAMA PANIC',
-			heading: 'NO NO NO NO! Lạc rồi! 😱',
-			desc: 'Chạy đâu cho thoát khỏi chiều không gian hỗn mang của Haachama đây? Mau bấm nút quay về trước khi bị lôi đi nấu lẩu nghen!'
-		},
-		{
-			id: 'haachama-floor',
-			gif: '/error/haachama-floor.gif',
-			webp: '/error/haachama-floor.webp',
-			alt: 'Chibi Haachama sitting on floor wiggling',
-			badge: 'CHIBI HAACHAMA',
-			heading: 'Ủa rồi đi đâu đây ta? :D',
-			desc: 'Lạc vào đây thì chỉ có nước ngồi bệt xuống lắc lư theo điệu nhảy của Haachama thôi, trang này không có thật đâu bạn ơiii ~'
-		},
-		{
-			id: 'zoro-lost',
-			gif: '/error/zoro-lost.gif',
-			webp: null,
-			alt: 'Zoro getting lost',
-			badge: 'THÁNH LẠC ĐƯỜNG ZORO',
-			heading: 'Oh wait... đây là đâu?!',
-			desc: 'Đến người đi đường thẳng còn lạc được thì trang web này lạc lối cũng là chuyện thường tình. Để Kiami Châu chỉ đường lại cho nè!'
-		},
-		{
-			id: 'memcho-confused',
-			gif: '/error/memcho-confused.gif',
-			webp: null,
-			alt: 'Memcho eyes swirling confused',
-			badge: 'MEMCHO CONFUSED',
-			heading: 'Tọa độ này lạ quá ta?',
-			desc: 'Mắt đã xoay mòng mòng đầy dấu chấm hỏi luôn rồi! Trang này không tồn tại đâu, bấm nút quay về trang chủ thôi nào!'
-		}
-	];
-
-	let memeIndex = $state(0);
+	const memeRotator = createErrorMemeRotator();
 
 	onMount(() => {
-		try {
-			const saved = sessionStorage.getItem('kiami_404_meme_idx');
-			const nextIdx =
-				saved !== null
-					? (parseInt(saved, 10) + 1) % MEMES.length
-					: Math.floor(Math.random() * MEMES.length);
-			sessionStorage.setItem('kiami_404_meme_idx', nextIdx.toString());
-			memeIndex = Number.isNaN(nextIdx) ? 0 : nextIdx;
-		} catch {
-			memeIndex = Math.floor(Math.random() * MEMES.length);
-		}
+		memeRotator.init();
 	});
 
-	function nextMeme() {
-		memeIndex = (memeIndex + 1) % MEMES.length;
-		try {
-			sessionStorage.setItem('kiami_404_meme_idx', memeIndex.toString());
-		} catch {
-			// Ignore storage errors
-		}
-	}
-
 	const is404 = $derived(page.status === 404);
-	const activeMeme = $derived(MEMES[memeIndex] || MEMES[0]);
+	const activeMeme = $derived(memeRotator.current);
 
 	const errorTitle = $derived(
 		is404 ? `404 · ${activeMeme.heading}` : `${page.status || 500} · Có sự cố xảy ra`
@@ -110,12 +34,13 @@
 	);
 	const errorBadge = $derived(is404 ? activeMeme.badge : 'Có lỗi xảy ra');
 
-	const discordUrl =
-		profileData.socials.find((s) => s.name === 'Discord')?.url ||
-		'https://discord.com/servers/thanh-duong-kiami-chau-1078935785522331688';
-	const youtubeUrl =
-		profileData.socials.find((s) => s.name === 'YouTube')?.url ||
-		'https://www.youtube.com/@KiamiChau?sub_confirmation=1';
+	const discordUrl = profileModel.getCommunityUrl(
+		'https://discord.com/servers/thanh-duong-kiami-chau-1078935785522331688'
+	);
+	const youtubeUrl = profileModel.getSocialUrl(
+		'youtube',
+		'https://www.youtube.com/@KiamiChau?sub_confirmation=1'
+	);
 </script>
 
 <svelte:head>
@@ -124,13 +49,13 @@
 	<meta name="description" content={errorDesc} />
 </svelte:head>
 
-<main class="flex flex-1 items-center justify-center p-4 pb-12 sm:p-8">
+<main id="main-content" class="flex flex-1 items-center justify-center p-4 pb-12 sm:p-8">
 	<div class="my-auto w-full max-w-xl space-y-6 text-center">
 		<!-- Cute Animated Avatar Badge (Clickable to rotate/shuffle) -->
 		<div class="relative mx-auto inline-block">
 			<button
 				type="button"
-				onclick={nextMeme}
+				onclick={() => memeRotator.next()}
 				title="Bấm để đổi meme khác!"
 				aria-label="Đổi meme khác"
 				class="group flex h-28 w-28 cursor-pointer items-center justify-center overflow-hidden rounded-3xl border-2 border-[var(--line)] bg-[var(--surface)] p-2 shadow-sm transition-all hover:border-[var(--accent)] active:scale-95 sm:h-32 sm:w-32"
@@ -220,7 +145,7 @@
 				>
 				<button
 					type="button"
-					onclick={nextMeme}
+					onclick={() => memeRotator.next()}
 					class="inline-flex cursor-pointer items-center gap-1.5 text-[11px] font-semibold text-[var(--accent)] hover:underline"
 				>
 					<ArrowsClockwise size={13} weight="bold" />

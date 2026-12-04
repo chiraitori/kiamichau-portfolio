@@ -1,60 +1,16 @@
-export interface SocialLink {
-	name: string;
-	url: string;
-	handle: string;
-	category: 'social' | 'community' | 'contact';
-	iconKey: 'youtube' | 'tiktok' | 'facebook' | 'discord' | 'x' | 'email';
-	badge?: string;
-	description: string;
-}
+import { CreatorProfileModel } from '$lib/domain/profile.model';
+import type { CreatorProfile } from '$lib/domain/profile.types';
 
-export interface DonationLink {
-	name: string;
-	url: string;
-	note: string;
-	recommended?: boolean;
-	iconKey: 'bank' | 'qrcode' | 'globe' | 'creditcard' | 'gift' | 'zypage';
-	noStreamAlert?: boolean;
-}
-
-export interface BankDetails {
-	bankName: string;
-	bankFullName: string;
-	accountNumber: string;
-	accountHolder: string;
-	qrWebpUrl: string;
-	qrJpgUrl: string;
-	carrdUrl: string;
-	messageQuote: string;
-}
-
-export interface CreatorStats {
-	youtubeSubs: string;
-	tiktokFollowers: string;
-}
-
-export interface CreatorProfile {
-	name: string;
-	realName: string;
-	title: string;
-	birthYear: number;
-	location: string;
-	languages: string[];
-	email: string;
-	avatarUrl: string;
-	avatarWebpUrl: string;
-	bannerUrl: string;
-	bannerWebpUrl: string;
-	bioGreeting: string;
-	warning: string;
-	scheduleNote: string;
-	discordTip: string;
-	discordDemoVideoUrl: string;
-	stats: CreatorStats;
-	bankDetails: BankDetails;
-	socials: SocialLink[];
-	donations: DonationLink[];
-}
+export type {
+	BankDetails,
+	CreatorProfile,
+	CreatorStats,
+	DonationIconKey,
+	DonationLink,
+	SocialIconKey,
+	SocialLink
+} from '$lib/domain/profile.types';
+export { CreatorProfileModel } from '$lib/domain/profile.model';
 
 export const profileData: CreatorProfile = {
 	name: 'Kiami Châu',
@@ -71,9 +27,9 @@ export const profileData: CreatorProfile = {
 	bioGreeting: 'Hellu mọi người! Mình là Kiami Châu, một content creator & streamer tự do.',
 	warning: 'NGOÀI CÁC ACCOUNT MÌNH ĐỂ Ở ĐÂY THÌ MÌNH KHÔNG CÓ BẤT KÌ TÀI KHOẢN NÀO KHÁC.',
 	scheduleNote:
-		'Lịch stream mình có thông báo chi tiết trong Discord. Lịch phát sóng có thể linh hoạt theo tuần nên các bạn nhớ vào Discord để nhận thông báo sớm nhất nhé.',
+		'Lịch stream mình đăng trong Discord. Tuần nào đổi giờ mình cũng báo ở đó trước nên nhớ ghé xem nha.',
 	discordTip:
-		'Nếu gặp lỗi không mở được link mời trực tiếp, bạn hãy tìm từ khóa "Thánh đường Kiamị Châu" trong mục Khám phá (Discover) của Discord.',
+		'Lỡ bấm link mời không vào được thì bạn mở mục Khám phá (Discover) trên Discord rồi gõ "Thánh đường Kiamị Châu" là ra liền.',
 	discordDemoVideoUrl:
 		'https://pub-dacee17aa371477bb160dbcf7313433e.r2.dev/demo/video/discord-demo-1080.mp4',
 	stats: {
@@ -161,26 +117,28 @@ export const profileData: CreatorProfile = {
 			name: 'Sociabuzz',
 			url: 'https://sociabuzz.com/kiamichau/donate',
 			iconKey: 'globe',
-			note: 'Ủng hộ tiện lợi qua cổng quốc tế'
+			note: 'Ủng hộ qua thẻ và ví quốc tế'
 		},
 		{
 			name: 'PayPal',
 			url: 'https://www.paypal.com/paypalme/KiamiChau',
 			iconKey: 'creditcard',
-			note: 'Dành cho anh em bạn bè quốc tế'
+			note: 'Dành cho anh em bạn bè ở nước ngoài'
 		},
 		{
 			name: 'Gank',
 			url: 'https://ganknow.com/KiamiChau/tip',
 			iconKey: 'gift',
-			note: 'Tip & quà tặng creator'
+			note: 'Gửi tip hoặc quà trên Gank'
 		},
 		{
 			name: 'ZyPage',
 			url: 'https://zypage.com/kiamichau',
 			iconKey: 'zypage',
-			note: 'Cổng donate & ủng hộ tiện lợi',
+			note: 'Ủng hộ trực tiếp qua ZyPage',
 			noStreamAlert: true
 		}
 	]
 };
+
+export const profileModel = new CreatorProfileModel(profileData);

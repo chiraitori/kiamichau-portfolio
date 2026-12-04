@@ -2,6 +2,7 @@
 	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
+	import { SectionScrollSpy } from '$lib/state/scroll-spy.svelte';
 	import { House, User, DiscordLogo, ShareNetwork, Coffee } from 'phosphor-svelte';
 
 	const navItems = [
@@ -12,60 +13,24 @@
 		{ id: 'donations', label: 'donate', href: resolve('/#donations'), icon: Coffee }
 	];
 
-	let activeSection = $state('home');
+	const scrollSpy = new SectionScrollSpy(navItems.map((item) => item.id));
 
-	onMount(() => {
-		const elements = navItems
-			.map((item) => document.getElementById(item.id))
-			.filter((el): el is HTMLElement => el !== null);
-
-		if (elements.length === 0) {
-			activeSection = '';
-			return;
-		}
-
-		const observer = new IntersectionObserver(
-			(entries) => {
-				for (const entry of entries) {
-					if (entry.isIntersecting) {
-						activeSection = entry.target.id;
-					}
-				}
-			},
-			{ rootMargin: '-20% 0px -60% 0px', threshold: 0 }
-		);
-
-		for (const el of elements) {
-			observer.observe(el);
-		}
-
-		const onScroll = () => {
-			if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 24) {
-				activeSection = 'donations';
-			}
-		};
-
-		window.addEventListener('scroll', onScroll, { passive: true });
-		return () => {
-			observer.disconnect();
-			window.removeEventListener('scroll', onScroll);
-		};
-	});
+	onMount(() => scrollSpy.observe());
 </script>
 
 <nav
-	aria-label="Điều hướng di động"
+	aria-label="Di động"
 	class="fixed inset-x-0 bottom-0 z-40 w-full border-t border-[var(--line)] bg-[var(--nav-bg)] shadow-[0_-4px_20px_rgba(var(--shadow-color),0.03)] backdrop-blur-xl lg:hidden"
 >
 	<ul
 		class="mx-auto flex max-w-lg items-center justify-around px-1 pt-2 pb-[max(10px,env(safe-area-inset-bottom))]"
 	>
 		{#each navItems as item (item.id)}
-			{@const isActive = !page.error && activeSection === item.id}
+			{@const isActive = !page.error && scrollSpy.activeSection === item.id}
 			<li class="flex-1">
 				<a
 					href={item.href}
-					onclick={() => (activeSection = item.id)}
+					onclick={() => scrollSpy.setActive(item.id)}
 					aria-current={isActive ? 'location' : undefined}
 					class="group flex flex-col items-center justify-center py-1 transition-transform active:scale-95"
 				>
