@@ -378,7 +378,7 @@
 						class="inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--accent-soft)] px-3 py-1 text-xs font-semibold text-[var(--accent)]"
 					>
 						<span class="h-1.5 w-1.5 rounded-full bg-[var(--accent)]"></span>
-						<span>Trang liên kết chính thức</span>
+						<span>Chào mừng bạn ghé thăm portal cá nhân</span>
 					</div>
 
 					{#if season.activeSeason}
@@ -437,9 +437,9 @@
 			</p>
 
 			<p class="max-w-md pt-1 text-sm leading-relaxed text-[var(--ink-muted)]">
-				Sinh năm {profileModel.birthYear} ở {profileModel.location}. Mình lập ra
-				<strong class="text-[var(--ink)]">Thánh đường Kiamị Châu</strong> để anh em tụ tập chơi game,
-				xem reaction với cập nhật lịch stream mỗi tuần.
+				Sinh năm {profileModel.birthYear} tại {profileModel.location}. Người sáng lập máy chủ cộng
+				đồng <strong class="text-[var(--ink)]">Thánh đường Kiamị Châu</strong>. Nơi chia sẻ những
+				khoảnh khắc vui vẻ, chơi game và cập nhật lịch stream.
 			</p>
 		</div>
 
